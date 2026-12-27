@@ -851,6 +851,18 @@ button.tag {
 [data-theme="dark"] .hljs-title,
 [data-theme="dark"] .hljs-function { color: #d2a8ff; }
 
+/* Plain list styles (outside markdown-content) */
+.section ul,
+.section ol {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.section li {
+  margin-bottom: 0.4rem;
+  color: var(--text-secondary);
+}
+
 /* Newsletter CTA */
 .newsletter-cta {
   text-align: center;

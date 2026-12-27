@@ -72,7 +72,25 @@ const PostView = ({ post, relatedPosts = [], nextPost = null, canonical = '' }) 
 
   const headings = useMemo(() => extractHeadings(post.content), [post.content])
   const readingTime = getReadingTime(post.content)
-  let headingIndex = 0
+
+  const renderComponents = useMemo(() => {
+    let idx = 0
+    return {
+      h2: ({ node, ...props }) => {
+        const current = headings[idx++]
+        return <h2 id={current?.id || slugify(String(props.children))} {...props} />
+      },
+      h3: ({ node, ...props }) => {
+        const current = headings[idx++]
+        return <h3 id={current?.id || slugify(String(props.children))} {...props} />
+      },
+      p: ({ node, ...props }) => <p {...props} />,
+      a: ({ node, ...props }) => <a {...props} />,
+      blockquote: ({ node, ...props }) => <blockquote {...props} />,
+      ul: ({ node, ...props }) => <ul style={{ marginLeft: '20px', marginBottom: '24px' }} {...props} />,
+      li: ({ node, ...props }) => <li style={{ marginBottom: '10px' }} {...props} />
+    }
+  }, [headings])
 
   const handleCopyLink = async () => {
     try {
@@ -110,21 +128,7 @@ const PostView = ({ post, relatedPosts = [], nextPost = null, canonical = '' }) 
           <div className="markdown-content">
             <ReactMarkdown
               rehypePlugins={[rehypeHighlight]}
-              components={{
-                h2: ({ node, ...props }) => {
-                  const current = headings[headingIndex++]
-                  return <h2 id={current?.id || slugify(String(props.children))} {...props} />
-                },
-                h3: ({ node, ...props }) => {
-                  const current = headings[headingIndex++]
-                  return <h3 id={current?.id || slugify(String(props.children))} {...props} />
-                },
-                p: ({ node, ...props }) => <p {...props} />,
-                a: ({ node, ...props }) => <a {...props} />,
-                blockquote: ({ node, ...props }) => <blockquote {...props} />,
-                ul: ({ node, ...props }) => <ul style={{ marginLeft: '20px', marginBottom: '24px' }} {...props} />,
-                li: ({ node, ...props }) => <li style={{ marginBottom: '10px' }} {...props} />
-              }}
+              components={renderComponents}
             >
               {post.content}
             </ReactMarkdown>
